@@ -2,6 +2,8 @@
 
 **Heat-safe practices for Texas high school teams, without the clipboard.**
 
+**Live:** https://scorch-web-prod-5chltek4inbagjfz.anuragsingh2313.workers.dev: sign in with Google, GitHub, Microsoft or Apple, set up a team, and try **Replay** (Houston, Aug 18 2026, 9 AM).
+
 From August 1, 2026, Texas UIL **requires** wet bulb globe temperature (WBGT) readings within 15 minutes before and every 30 minutes during every outdoor athletic and marching band practice, with practice limits, rest breaks, equipment rules and a cold-water cooling zone that tighten as it gets hotter. Exertional heatstroke is a leading cause of preventable death in high school sports.
 
 Scorch turns that rule into something that runs itself on the coach's phone:
@@ -50,7 +52,7 @@ Environment (all git-ignored):
 
 Database: `bun run db:migrate`. Tests: `cd packages/api && bun test` (WBGT, UIL rules, practice engine, planning, alerts), `cd apps/server && bun test` (token verification). WBGT validation against UNC: `cd packages/api && bun run validate:wbgt`.
 
-`bun run dev` runs everything through Alchemy and needs a Cloudflare account (`cd packages/infra && bunx alchemy profile edit`). `bun run deploy` deploys web and API to Cloudflare.
+`bun run dev` runs everything through Alchemy and needs a Cloudflare account (`cd packages/infra && bunx alchemy profile edit`). `bun run deploy:prod` deploys web and API to Cloudflare (stage `prod`); production public URLs live in `apps/web/.env.production`.
 
 ## Limits
 
