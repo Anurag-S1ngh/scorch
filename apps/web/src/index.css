@@ -1,1 +1,239 @@
 @import "@scorch/ui/globals.css";
+
+/* ------------------------------------------------------------------
+ * Home page motion. Springy entrances, independent idle loops for the
+ * illustrations (bob, sway, blink, coin spin), rolling digits.
+ * All of it is switched off under prefers-reduced-motion.
+ * ------------------------------------------------------------------ */
+
+:root {
+	--spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+	/* Pale backdrop circles behind the illustrations */
+	--art-beige: #f6f4ef;
+	--art-stone: #f2ebe0;
+	--art-on-card: #ffffff;
+}
+.dark {
+	--art-beige: #1f1e1d;
+	--art-stone: #262422;
+	--art-on-card: #302e2c;
+}
+
+/* Hero copy rises in; buttons pop */
+.hero-in {
+	animation: hero-in 700ms var(--ease-out-expo) both;
+}
+@keyframes hero-in {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+.hero-pop {
+	animation: pop-in 650ms var(--spring) both;
+}
+
+/* Illustration pieces pop in one by one (delay set inline) */
+.art-pop {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: pop-in 650ms var(--spring) both;
+}
+@keyframes pop-in {
+	from {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* Idle loops. Each lives on its own nested <g>, so they combine freely. */
+.bob-a,
+.bob-b,
+.bob-c,
+.sway-a,
+.sway-b,
+.sway-c,
+.blink-a,
+.blink-b,
+.blink-c,
+.coin-spin-a,
+.coin-spin-b,
+.coin-spin-c,
+.gear-turn {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+
+.bob-a {
+	animation: bob 3.2s ease-in-out infinite;
+}
+.bob-b {
+	animation: bob 3.9s ease-in-out -1.3s infinite;
+}
+.bob-c {
+	animation: bob 2.7s ease-in-out -0.6s infinite;
+}
+@keyframes bob {
+	0%,
+	100% {
+		transform: translateY(0);
+	}
+	50% {
+		transform: translateY(-7px);
+	}
+}
+
+.sway-a,
+.sway-b,
+.sway-c {
+	transform-origin: 50% 100%;
+}
+.sway-a {
+	animation: sway 4.6s ease-in-out infinite;
+}
+.sway-b {
+	animation: sway 5.4s ease-in-out -2s infinite;
+}
+.sway-c {
+	animation: sway 4.1s ease-in-out -1s infinite;
+}
+@keyframes sway {
+	0%,
+	100% {
+		transform: rotate(-3deg);
+	}
+	50% {
+		transform: rotate(3deg);
+	}
+}
+
+/* Blink: a quick squash of the eyes every few seconds */
+.blink-a {
+	animation: blink 4.3s infinite;
+}
+.blink-b {
+	animation: blink 5.7s -2.1s infinite;
+}
+.blink-c {
+	animation: blink 3.6s -1.2s infinite;
+}
+@keyframes blink {
+	0%,
+	92%,
+	100% {
+		transform: scaleY(1);
+	}
+	95% {
+		transform: scaleY(0.1);
+	}
+}
+
+/* Coins idle, then flip once */
+.coin-spin-a {
+	animation: coin-spin 6s var(--ease-out-expo) 1.2s infinite;
+}
+.coin-spin-b {
+	animation: coin-spin 7.5s var(--ease-out-expo) 3s infinite;
+}
+.coin-spin-c {
+	animation: coin-spin 8.5s var(--ease-out-expo) 5s infinite;
+}
+@keyframes coin-spin {
+	0%,
+	80% {
+		transform: scaleX(1);
+	}
+	85% {
+		transform: scaleX(0.05);
+	}
+	90% {
+		transform: scaleX(-1);
+	}
+	95% {
+		transform: scaleX(0.05);
+	}
+	100% {
+		transform: scaleX(1);
+	}
+}
+
+.gear-turn {
+	animation: gear-turn 14s linear infinite;
+}
+@keyframes gear-turn {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Stopwatch hand ticks around the dial centre (the path starts at 0,0) */
+.hand-tick {
+	transform-origin: 0 0;
+	animation: hand-tick 8s steps(8) infinite;
+}
+@keyframes hand-tick {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Rolling digits (see RollingNumber) */
+.roll-strip {
+	transition: transform 900ms var(--spring);
+}
+
+/* Scroll reveal (see components/home/reveal.tsx) */
+.reveal-pop {
+	transition:
+		opacity 500ms ease-out,
+		transform 700ms var(--spring);
+}
+.reveal-rise {
+	transition:
+		opacity 700ms var(--ease-out-expo),
+		transform 700ms var(--ease-out-expo);
+}
+.reveal-pop.reveal-hidden {
+	opacity: 0;
+	transform: scale(0.8);
+}
+.reveal-rise.reveal-hidden {
+	opacity: 0;
+	transform: translateY(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-in,
+	.hero-pop,
+	.art-pop,
+	.bob-a,
+	.bob-b,
+	.bob-c,
+	.sway-a,
+	.sway-b,
+	.sway-c,
+	.blink-a,
+	.blink-b,
+	.blink-c,
+	.coin-spin-a,
+	.coin-spin-b,
+	.coin-spin-c,
+	.gear-turn,
+	.hand-tick {
+		animation: none;
+	}
+	.reveal-pop,
+	.reveal-rise,
+	.roll-strip {
+		transition: none;
+	}
+}

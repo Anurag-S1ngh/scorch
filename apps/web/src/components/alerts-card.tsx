@@ -6,6 +6,8 @@ import { toast } from "sonner";
 
 import { client } from "@/utils/orpc";
 
+import { SectionCard } from "./page-header";
+
 type Status = "loading" | "unsupported" | "blocked" | "off" | "on";
 
 /** "16:00" -> "4:00 PM" */
@@ -104,22 +106,24 @@ export function AlertsCard({ usualStartTime }: { usualStartTime: string }) {
 	}
 
 	return (
-		<section className="grid gap-2 border p-4">
-			<h2 className="text-sm font-medium">Pre-practice alerts</h2>
-			<p className="text-sm">
+		<SectionCard
+			title="Pre-practice alerts"
+			className="text-[15px] leading-relaxed"
+		>
+			<p>
 				15 minutes before your usual {label(usualStartTime)} practice, Scorch
 				sends this device the forecast zone and the rules that come with it.
 				That's the UIL &quot;within 15 minutes before practice&quot; check, done
 				for you.
 			</p>
 			{status === "unsupported" && (
-				<p className="text-muted-foreground text-sm">
+				<p className="text-muted-foreground">
 					This browser can&apos;t receive alerts. On iPhone, add Scorch to your
 					Home Screen first.
 				</p>
 			)}
 			{status === "blocked" && (
-				<p className="text-muted-foreground text-sm">
+				<p className="text-muted-foreground">
 					Notifications are blocked for this site. Allow them in browser
 					settings.
 				</p>
@@ -139,6 +143,6 @@ export function AlertsCard({ usualStartTime }: { usualStartTime: string }) {
 					</Button>
 				</div>
 			)}
-		</section>
+		</SectionCard>
 	);
 }

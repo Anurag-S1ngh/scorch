@@ -267,25 +267,27 @@ export function PracticeRun({
 	const before = now < config.startedAt;
 	const zone = state.zone;
 	const style = zone ? ZONE_STYLE[zone] : null;
+	const resting = state.breakPhase?.phase === "rest";
 
 	return (
-		<main className="container mx-auto grid max-w-lg gap-4 px-4 py-4">
-			<header className="flex items-center justify-between gap-2 text-xs">
-				<span
-					className={cn(
-						"px-1.5 py-0.5 font-semibold",
-						live ? "bg-red-600 text-white" : "bg-muted",
-					)}
-				>
-					{live ? "LIVE" : `REPLAY ${config.speed}×`}
-				</span>
-				<span className="text-muted-foreground">
-					{formatDateTime(now, team.timezone)}
-				</span>
+		<main className="mx-auto grid w-full max-w-[67rem] gap-4 px-5 pt-2 pb-10 min-[721px]:px-6">
+			<header className="flex items-center justify-between gap-3">
+				<div className="grid gap-1">
+					<span
+						className={cn(
+							"justify-self-start rounded-full px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.06em]",
+							live ? "bg-red-600 text-white" : "bg-sun text-sun-ink",
+						)}
+					>
+						{live ? "LIVE" : `REPLAY ${config.speed}×`}
+					</span>
+					<span className="text-muted-foreground text-sm">
+						{formatDateTime(now, team.timezone)}
+					</span>
+				</div>
 				{!live && (
 					<Button
 						size="icon-lg"
-						className="size-11"
 						variant="outline"
 						onClick={() => setPaused((p) => !p)}
 						aria-label={paused ? "Resume replay" : "Pause replay"}
@@ -298,25 +300,44 @@ export function PracticeRun({
 			{/* Zone */}
 			{zone && style && state.reading ? (
 				<section
-					className={cn("grid gap-1 p-5", style.className)}
-					aria-live="polite"
+					aria-label="Current heat zone"
+					className={cn(
+						"grid gap-4 rounded-[20px] p-5 shadow-[0_12px_32px_-18px_rgb(20_17_11/0.5)] sm:p-6",
+						style.className,
+					)}
 				>
-					<div className="flex items-center gap-2 text-3xl font-bold">
-						<style.Icon aria-hidden className="size-8" />
-						{style.label.toUpperCase()} ZONE
+					{/* Only the zone and reading are announced; the countdown below is not. */}
+					<div
+						aria-live="polite"
+						aria-atomic="true"
+						className="flex items-start justify-between gap-3"
+					>
+						<p className="flex items-center gap-2.5 font-serif text-[40px] leading-none font-semibold tracking-[-0.03em] sm:text-5xl">
+							<style.Icon aria-hidden className="size-9 shrink-0 sm:size-10" />
+							{style.label} zone
+						</p>
+						<p className="grid shrink-0 justify-items-end gap-1 text-right">
+							<span className="font-mono text-[32px] leading-none font-semibold tabular-nums sm:text-4xl">
+								{state.reading.wbgtF.toFixed(1)}°
+							</span>
+							<span className="text-[11px] font-medium tracking-[0.04em] uppercase opacity-90">
+								WBGT °F, estimate
+							</span>
+						</p>
 					</div>
-					<p className="text-sm">
-						WBGT {state.reading.wbgtF.toFixed(1)}°F (estimate) · zone set at{" "}
-						{state.reading.zoneWbgtF.toFixed(1)}°F with a +{SAFETY_MARGIN_F}°F
-						safety margin
-					</p>
-					<p className="text-sm opacity-90">
-						Reading for {formatTime(state.readingAt, team.timezone)} · next
-						check in {formatDuration(state.nextReadingAt - now)}
-					</p>
+					<div className="grid gap-0.5 border-t border-current/20 pt-3 text-sm">
+						<p>
+							Zone set at {state.reading.zoneWbgtF.toFixed(1)}°F with a +
+							{SAFETY_MARGIN_F}°F safety margin
+						</p>
+						<p className="opacity-90">
+							Reading for {formatTime(state.readingAt, team.timezone)} · next
+							check in {formatDuration(state.nextReadingAt - now)}
+						</p>
+					</div>
 				</section>
 			) : (
-				<section className="border p-5 text-sm">
+				<section className="bg-card rounded-[20px] border-2 border-dashed p-5 text-base">
 					No weather data for this time. Check conditions on site before
 					practicing.
 				</section>
@@ -325,16 +346,16 @@ export function PracticeRun({
 			{state.mustStop && (
 				<section
 					role="alert"
-					className="flex items-start gap-3 border-2 border-red-600 bg-red-600/10 p-4"
+					className="flex items-start gap-3 rounded-[20px] border-2 border-red-600 bg-red-50 p-4 text-red-950 dark:bg-red-950/40 dark:text-red-50"
 				>
-					<Ban aria-hidden className="mt-0.5 size-6 shrink-0 text-red-600" />
-					<div>
-						<p className="font-semibold">
+					<Ban aria-hidden className="mt-0.5 size-7 shrink-0 text-red-600" />
+					<div className="grid gap-1">
+						<p className="text-lg leading-tight font-semibold">
 							{zone === "black"
 								? "No outdoor practice"
 								: "Practice time limit reached"}
 						</p>
-						<p className="text-sm">
+						<p className="text-[15px]">
 							{zone === "black"
 								? "WBGT is in the black zone. Move indoors or delay until it is cooler."
 								: `UIL limits practice to ${state.maxPracticeMinutes} min at the hottest zone reached today. End practice now.`}
@@ -344,16 +365,22 @@ export function PracticeRun({
 			)}
 
 			{/* Timer */}
-			<section className="grid grid-cols-2 gap-3">
+			<section className="grid grid-cols-2 gap-3" aria-label="Timers">
 				<div
 					className={cn(
-						"grid place-items-center border p-4",
-						state.breakPhase?.phase === "rest" &&
-							"border-sky-500 bg-sky-500/10",
+						"grid content-center justify-items-center gap-1.5 rounded-[20px] border-2 p-4 text-center",
+						resting
+							? "border-sky-600 bg-sky-50 text-sky-950 dark:bg-sky-950/40 dark:text-sky-50"
+							: "bg-beige border-transparent",
 					)}
 				>
 					<span
-						className="text-muted-foreground text-xs"
+						className={cn(
+							"text-xs font-semibold whitespace-nowrap sm:text-sm",
+							resting
+								? "text-sky-800 dark:text-sky-200"
+								: "text-muted-foreground",
+						)}
 						role="status"
 						aria-live="assertive"
 					>
@@ -365,7 +392,7 @@ export function PracticeRun({
 									: "WORK · next break in"
 								: "Stopped"}
 					</span>
-					<span className="font-mono text-3xl font-semibold tabular-nums">
+					<span className="font-mono text-4xl leading-none font-semibold tabular-nums sm:text-5xl">
 						{before
 							? formatDuration(config.startedAt - now)
 							: state.breakPhase
@@ -373,15 +400,24 @@ export function PracticeRun({
 								: "--:--"}
 					</span>
 					{state.rules?.breaks && (
-						<span className="text-muted-foreground text-xs">
+						<span
+							className={cn(
+								"text-xs",
+								resting
+									? "text-sky-900 dark:text-sky-100"
+									: "text-muted-foreground",
+							)}
+						>
 							{state.rules.breaks.perHour} breaks/h ×{" "}
 							{state.rules.breaks.minutesEach} min
 						</span>
 					)}
 				</div>
-				<div className="grid place-items-center border p-4">
-					<span className="text-muted-foreground text-xs">Elapsed</span>
-					<span className="font-mono text-3xl font-semibold tabular-nums">
+				<div className="bg-beige grid content-center justify-items-center gap-1.5 rounded-[20px] p-4 text-center">
+					<span className="text-muted-foreground text-xs font-semibold sm:text-sm">
+						Elapsed
+					</span>
+					<span className="font-mono text-4xl leading-none font-semibold tabular-nums sm:text-5xl">
 						{formatDuration(state.elapsedMs)}
 					</span>
 					<span className="text-muted-foreground text-xs">
@@ -395,8 +431,10 @@ export function PracticeRun({
 			{state.rules?.coolingZoneRequired && (
 				<div
 					className={cn(
-						"flex items-start gap-2 border p-3 text-sm",
-						!coolingConfirmed && "border-orange-500",
+						"bg-card flex items-start gap-3 rounded-[20px] border-2 transition-colors",
+						coolingConfirmed
+							? "border-green-700/40"
+							: "border-orange-500 dark:border-orange-400",
 					)}
 				>
 					<Checkbox
@@ -404,9 +442,16 @@ export function PracticeRun({
 						checked={coolingConfirmed}
 						disabled={coolingConfirmed}
 						onCheckedChange={(c) => c && confirmCooling()}
-						className="mt-0.5"
+						className="mt-4 ml-4 size-6"
 					/>
-					<label htmlFor="cooling-ready">
+					{/* The label fills the card, so the whole card is the tap target. */}
+					<label
+						htmlFor="cooling-ready"
+						className={cn(
+							"flex-1 py-4 pr-4 text-[15px] leading-snug",
+							!coolingConfirmed && "cursor-pointer",
+						)}
+					>
 						<b>Cooling zone ready</b>: a cold-water immersion tub or tarp is set
 						up on site (required by UIL in this zone).
 					</label>
@@ -414,9 +459,11 @@ export function PracticeRun({
 			)}
 
 			{state.rules && (
-				<section>
-					<h2 className="mb-1 text-sm font-medium">Rules right now</h2>
-					<ul className="list-disc space-y-1 pl-5 text-sm">
+				<section className="bg-beige grid gap-2 rounded-[20px] p-5">
+					<h2 className="font-serif text-xl font-medium tracking-[-0.02em]">
+						Rules right now
+					</h2>
+					<ul className="marker:text-muted-foreground list-disc space-y-1.5 pl-5 text-[15px] leading-snug">
 						{state.rules.rules.map((r) => (
 							<li key={r}>{r}</li>
 						))}
@@ -428,40 +475,52 @@ export function PracticeRun({
 			<Button
 				size="lg"
 				variant={state.mustStop ? "default" : "outline"}
-				className="h-11"
+				className="w-full"
 				onClick={end}
 				disabled={ending}
 			>
 				{ending ? "Saving log..." : "End practice"}
 			</Button>
 
-			<section>
-				<h2 className="mb-1 text-sm font-medium">
+			<section className="grid gap-2">
+				<h2 className="flex items-baseline gap-2 font-serif text-xl font-medium tracking-[-0.02em]">
 					Log{" "}
 					<span
 						className={cn(
-							"text-xs font-normal",
-							unsaved > 0 ? "text-orange-500" : "text-muted-foreground",
+							"font-sans text-xs font-normal tracking-normal",
+							unsaved > 0
+								? "text-orange-700 dark:text-orange-300"
+								: "text-muted-foreground",
 						)}
 						role="status"
 					>
 						{unsaved > 0 ? `${unsaved} not saved yet, retrying...` : "(saved)"}
 					</span>
 				</h2>
-				<ol className="divide-y border text-xs">
-					{log.map((e) => (
-						<li
-							key={e.key}
-							className="flex items-center justify-between gap-2 px-3 py-1.5"
-						>
-							<span>
-								{formatTime(e.at, team.timezone)} · {EVENT_LABEL[e.type]}
-								{e.wbgtF !== undefined && ` · ${e.wbgtF.toFixed(1)}°F`}
-							</span>
-							{e.zone && <ZoneChip zone={e.zone} />}
-						</li>
-					))}
-				</ol>
+				{log.length === 0 ? (
+					<p className="text-muted-foreground rounded-[20px] border border-dashed p-4 text-sm">
+						Readings, zone changes and breaks are logged here automatically as
+						practice runs.
+					</p>
+				) : (
+					<ol className="bg-beige divide-background divide-y-2 overflow-hidden rounded-[20px] text-sm">
+						{log.map((e) => (
+							<li
+								key={e.key}
+								className="flex min-h-11 items-center justify-between gap-2 px-4 py-2"
+							>
+								<span>
+									<span className="text-muted-foreground font-mono text-xs tabular-nums">
+										{formatTime(e.at, team.timezone)}
+									</span>{" "}
+									· {EVENT_LABEL[e.type]}
+									{e.wbgtF !== undefined && ` · ${e.wbgtF.toFixed(1)}°F`}
+								</span>
+								{e.zone && <ZoneChip zone={e.zone} />}
+							</li>
+						))}
+					</ol>
+				)}
 			</section>
 		</main>
 	);

@@ -1,12 +1,16 @@
 "use client";
 
 import { ZONES, type Zone } from "@scorch/api/uil";
-import { Button } from "@scorch/ui/components/button";
+import { Button, buttonVariants } from "@scorch/ui/components/button";
+import { cn } from "@scorch/ui/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
+import { ArrowLeft, Printer } from "lucide-react";
 import Link from "next/link";
 import { use } from "react";
 
+import Loader from "@/components/loader";
+import { PageHeader } from "@/components/page-header";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { ZoneChip } from "@/components/zone";
 import {
@@ -29,18 +33,22 @@ export default function PracticeReportPage({
 		enabled: Boolean(user),
 	});
 
-	if (loading) return null;
+	if (loading) return <Loader />;
 	if (!user) return <SignInPrompt what="see this practice log" />;
-	if (report.isLoading)
-		return (
-			<main className="container mx-auto max-w-2xl px-4 py-6 text-sm">
-				Loading log...
-			</main>
-		);
+	if (report.isLoading) return <Loader label="Loading log" />;
 	if (!report.data)
 		return (
-			<main className="container mx-auto max-w-2xl px-4 py-6 text-sm">
-				Practice not found.
+			<main className="mx-auto grid w-full max-w-md justify-items-center gap-4 px-4 py-16 text-center">
+				<p className="font-serif text-2xl tracking-[-0.02em]">
+					Practice not found.
+				</p>
+				<Link
+					href="/practice"
+					className={cn(buttonVariants({ variant: "outline" }))}
+				>
+					<ArrowLeft aria-hidden />
+					Back to practice
+				</Link>
 			</main>
 		);
 
@@ -61,89 +69,116 @@ export default function PracticeReportPage({
 		: null;
 
 	return (
-		<main className="container mx-auto grid max-w-2xl gap-5 px-4 py-6 print:max-w-none print:py-0">
-			<div className="flex items-start justify-between gap-4">
-				<div>
-					<h1 className="text-xl font-semibold">WBGT practice log</h1>
-					<p className="text-muted-foreground text-sm">
-						{team.name} · UIL Class {team.uilClass} ·{" "}
-						{formatDateTime(new Date(practice.startedAt), tz)}
-						{practice.mode === "replay" && " · REPLAY of past weather"}
-					</p>
+		<main>
+			<PageHeader
+				eyebrow="Compliance record"
+				title="WBGT practice log"
+				width="max-w-[67rem] print:max-w-none"
+				actions={
+					<>
+						<Link
+							href="/practice"
+							className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+						>
+							<ArrowLeft aria-hidden />
+							Back
+						</Link>
+						<Button size="sm" onClick={() => window.print()}>
+							<Printer aria-hidden />
+							Print
+						</Button>
+					</>
+				}
+			>
+				<p>
+					{team.name} · UIL Class {team.uilClass} ·{" "}
+					{formatDateTime(new Date(practice.startedAt), tz)}
+					{practice.mode === "replay" && " · REPLAY of past weather"}
+				</p>
+			</PageHeader>
+			<div className="mx-auto grid w-full max-w-[67rem] gap-5 px-5 pb-12 min-[721px]:px-6 print:max-w-none print:px-0">
+				<dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+					<div className="bg-beige rounded-[20px] p-4 print:ring-1 print:ring-black/20">
+						<dt className="text-muted-foreground text-xs font-medium">
+							Hottest zone
+						</dt>
+						<dd className="mt-1.5">
+							{hottest ? <ZoneChip zone={hottest} /> : "n/a"}
+						</dd>
+					</div>
+					<div className="bg-beige rounded-[20px] p-4 print:ring-1 print:ring-black/20">
+						<dt className="text-muted-foreground text-xs font-medium">
+							Duration
+						</dt>
+						<dd className="mt-1.5 font-serif text-2xl leading-none font-medium tabular-nums">
+							{duration === null ? "Not ended" : formatDuration(duration)}
+						</dd>
+					</div>
+					<div className="bg-beige rounded-[20px] p-4 print:ring-1 print:ring-black/20">
+						<dt className="text-muted-foreground text-xs font-medium">
+							WBGT readings
+						</dt>
+						<dd className="mt-1.5 font-serif text-2xl leading-none font-medium tabular-nums">
+							{readings.length}
+						</dd>
+					</div>
+					<div className="bg-beige rounded-[20px] p-4 print:ring-1 print:ring-black/20">
+						<dt className="text-muted-foreground text-xs font-medium">
+							Rest breaks / cooling checks
+						</dt>
+						<dd className="mt-1.5 font-serif text-2xl leading-none font-medium tabular-nums">
+							{breaks} / {coolingChecks}
+						</dd>
+					</div>
+				</dl>
+
+				<div className="bg-beige overflow-x-auto rounded-[20px] print:overflow-visible print:ring-1 print:ring-black/20">
+					<table className="w-full text-sm">
+						<thead className="bg-muted text-muted-foreground text-left font-mono text-[11px] tracking-[0.06em] uppercase">
+							<tr>
+								<th className="px-4 py-2.5 font-medium whitespace-nowrap">
+									Time
+								</th>
+								<th className="px-4 py-2.5 font-medium whitespace-nowrap">
+									Event
+								</th>
+								<th className="px-4 py-2.5 font-medium whitespace-nowrap">
+									WBGT (°F, est.)
+								</th>
+								<th className="px-4 py-2.5 font-medium whitespace-nowrap">
+									Zone
+								</th>
+							</tr>
+						</thead>
+						<tbody className="divide-y">
+							{events.map((e) => (
+								<tr key={e.id}>
+									<td className="px-4 py-2 tabular-nums">
+										{formatTime(new Date(e.at), tz)}
+									</td>
+									<td className="px-4 py-2">{EVENT_LABEL[e.type] ?? e.type}</td>
+									<td className="px-4 py-2 tabular-nums">
+										{e.wbgtF?.toFixed(1) ?? ""}
+									</td>
+									<td className="px-4 py-2">
+										{e.zone ? <ZoneChip zone={e.zone as Zone} /> : ""}
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
 				</div>
-				<div className="flex gap-2 print:hidden">
-					<Link href="/practice" className="text-sm underline">
-						Back
-					</Link>
-					<Button size="sm" onClick={() => window.print()}>
-						Print
-					</Button>
-				</div>
+
+				<p className="text-muted-foreground text-xs leading-relaxed">
+					WBGT is estimated with the Liljegren et al. (2008) model from{" "}
+					{readings[0]?.source === "nws-forecast"
+						? "the National Weather Service forecast"
+						: "Open-Meteo historical weather"}{" "}
+					for the team's field. Zones follow the Texas UIL WBGT Activity
+					Guidelines with a +1°F safety margin. Scorch is decision support, not
+					a substitute for on-site judgment or medical care.
+				</p>
 			</div>
-
-			<dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-				<div className="border p-3">
-					<dt className="text-muted-foreground text-xs">Hottest zone</dt>
-					<dd className="mt-1">
-						{hottest ? <ZoneChip zone={hottest} /> : "n/a"}
-					</dd>
-				</div>
-				<div className="border p-3">
-					<dt className="text-muted-foreground text-xs">Duration</dt>
-					<dd className="mt-1 font-medium">
-						{duration === null ? "Not ended" : formatDuration(duration)}
-					</dd>
-				</div>
-				<div className="border p-3">
-					<dt className="text-muted-foreground text-xs">WBGT readings</dt>
-					<dd className="mt-1 font-medium">{readings.length}</dd>
-				</div>
-				<div className="border p-3">
-					<dt className="text-muted-foreground text-xs">
-						Rest breaks / cooling checks
-					</dt>
-					<dd className="mt-1 font-medium">
-						{breaks} / {coolingChecks}
-					</dd>
-				</div>
-			</dl>
-
-			<table className="w-full border text-sm">
-				<thead className="bg-muted text-left text-xs">
-					<tr>
-						<th className="px-3 py-2 font-medium">Time</th>
-						<th className="px-3 py-2 font-medium">Event</th>
-						<th className="px-3 py-2 font-medium">WBGT (°F, est.)</th>
-						<th className="px-3 py-2 font-medium">Zone</th>
-					</tr>
-				</thead>
-				<tbody className="divide-y">
-					{events.map((e) => (
-						<tr key={e.id}>
-							<td className="px-3 py-1.5 tabular-nums">
-								{formatTime(new Date(e.at), tz)}
-							</td>
-							<td className="px-3 py-1.5">{EVENT_LABEL[e.type] ?? e.type}</td>
-							<td className="px-3 py-1.5 tabular-nums">
-								{e.wbgtF?.toFixed(1) ?? ""}
-							</td>
-							<td className="px-3 py-1.5">
-								{e.zone ? <ZoneChip zone={e.zone as Zone} /> : ""}
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-
-			<p className="text-muted-foreground text-xs">
-				WBGT is estimated with the Liljegren et al. (2008) model from{" "}
-				{readings[0]?.source === "nws-forecast"
-					? "the National Weather Service forecast"
-					: "Open-Meteo historical weather"}{" "}
-				for the team's field. Zones follow the Texas UIL WBGT Activity
-				Guidelines with a +1°F safety margin. Scorch is decision support, not a
-				substitute for on-site judgment or medical care.
-			</p>
 		</main>
 	);
 }

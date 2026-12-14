@@ -1,15 +1,30 @@
 import { AuthKitProvider } from "@workos-inc/authkit-nextjs/components";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, Geist_Mono, Inter, Inter_Tight } from "next/font/google";
 
 import "../index.css";
+import Footer from "@/components/footer";
 import Header from "@/components/header";
+import { HideOnAuth } from "@/components/hide-on-auth";
 import Providers from "@/components/providers";
 import PwaRegistration from "@/components/pwa-registration";
 
-const geistSans = Geist({
-	variable: "--font-geist-sans",
+// Body text: Inter. Headings: DM Sans Medium, a round, friendly sans.
+const inter = Inter({
+	variable: "--font-inter",
 	subsets: ["latin"],
+});
+
+const dmSans = DM_Sans({
+	variable: "--font-dm-sans",
+	subsets: ["latin"],
+});
+
+// The Scorch wordmark keeps its original face.
+const interTight = Inter_Tight({
+	variable: "--font-logo",
+	subsets: ["latin"],
+	weight: "600",
 });
 
 const geistMono = Geist_Mono({
@@ -29,24 +44,22 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en" suppressHydrationWarning>
+		<html lang="en" suppressHydrationWarning className="scroll-pt-32">
 			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+				className={`${inter.variable} ${dmSans.variable} ${interTight.variable} ${geistMono.variable} text-foreground antialiased`}
 			>
 				<PwaRegistration />
 
 				<AuthKitProvider>
 					<Providers>
 						<div className="grid min-h-svh grid-rows-[auto_1fr_auto]">
-							<Header />
+							<HideOnAuth>
+								<Header />
+							</HideOnAuth>
 							{children}
-							<footer className="text-muted-foreground border-t px-4 py-4 text-center text-xs print:hidden">
-								Scorch is decision support for heat-safety rules, not medical
-								advice. Estimates can differ from on-site readings.{" "}
-								<a className="underline" href="/methodology">
-									Methodology
-								</a>
-							</footer>
+							<HideOnAuth>
+								<Footer />
+							</HideOnAuth>
 						</div>
 					</Providers>
 				</AuthKitProvider>
