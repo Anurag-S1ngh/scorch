@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a2d07a4a-7f41-4e34-8d0f-d5a5da12ca7b",
+  "prevIds": [
+    "9daecee1-9a33-467f-adcd-80d3c3d87435"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "teams",
+        "teams_ownerId_index"
+      ],
+      "writes": [
+        "s|idx|public.teams_ownerId_index",
+        "n|idx|public.teams_ownerId_index",
+        "e|idx|public.teams_ownerId_index",
+        "n|rel|public.teams_ownerId_index"
+      ],
+      "reads": [
+        "n|tbl|public.teams",
+        "n|sch|public",
+        "n|col|public.teams.ownerId"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "ab1fa33bde5c449b"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"teams_ownerId_index\"]",
+      "set": {
+        "isUnique": true
+      }
+    }
+  ]
+}

@@ -12,9 +12,15 @@ export const server = Cloudflare.Worker("server", {
   env: {
     DATABASE_URL: Config.Redacted("DATABASE_URL"),
     CORS_ORIGIN: Config.String("CORS_ORIGIN"),
+    WORKOS_CLIENT_ID: Config.String("WORKOS_CLIENT_ID"),
+    VAPID_PUBLIC_KEY: Config.String("VAPID_PUBLIC_KEY"),
+    VAPID_PRIVATE_KEY: Config.Redacted("VAPID_PRIVATE_KEY"),
+    VAPID_CONTACT: Config.String("VAPID_CONTACT").pipe(Config.withDefault("https://scorch.invalid")),
   },
+  // pre-practice alerts
+  crons: ["*/5 * * * *"],
   dev: {
-    port: 3000,
+    port: 3100,
   },
 });
 
@@ -42,10 +48,13 @@ export default Alchemy.Stack(
       env: {
         IMAGES: Cloudflare.Images.Images(),
         NEXT_PUBLIC_SERVER_URL: serverWorker.url.as<string>(),
+        WORKOS_CLIENT_ID: Config.String("WORKOS_CLIENT_ID"),
+        WORKOS_COOKIE_PASSWORD: Config.Redacted("WORKOS_COOKIE_PASSWORD"),
+        NEXT_PUBLIC_WORKOS_REDIRECT_URI: Config.String("NEXT_PUBLIC_WORKOS_REDIRECT_URI"),
       },
       dev: {
         command: "bun run dev:bare",
-        url: "http://localhost:3001",
+        url: "http://localhost:3101",
       },
     });
 

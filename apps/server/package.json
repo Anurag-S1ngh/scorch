@@ -6,7 +6,8 @@
     "build": "tsc -b ../../packages/api && tsdown",
     "check-types": "tsc -b ../../packages/api && tsc --noEmit",
     "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
-    "env:generate": "varlock codegen"
+    "env:generate": "varlock codegen",
+    "dev:bun": "PORT=3100 bun --preload ./dev/cloudflare-shim.ts --preload ./dev/cron.ts --env-file=.env --watch src/index.ts"
   },
   "dependencies": {
     "@orpc/openapi": "catalog:",
@@ -15,6 +16,7 @@
     "@scorch/api": "workspace:*",
     "@scorch/db": "workspace:*",
     "hono": "^5.0.0",
+    "jose": "^6.3.1",
     "varlock": "catalog:",
     "zod": "catalog:"
   },

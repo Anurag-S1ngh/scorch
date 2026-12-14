@@ -1,5 +1,5 @@
 // Bump this version when changing offline.html so installed apps refresh it.
-const CACHE_NAME = "bts-pwa-offline-v1";
+const CACHE_NAME = "bts-pwa-offline-v2";
 const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
@@ -31,6 +31,32 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request).catch(async () => {
       return (await caches.match(OFFLINE_URL)) ?? Response.error();
+    }),
+  );
+});
+
+// Pre-practice alerts (Web Push). Payload: { title, body, tag, data: { url } }.
+self.addEventListener("push", (event) => {
+  const data = event.data ? event.data.json() : {};
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Scorch", {
+      body: data.body,
+      tag: data.tag,
+      renotify: true,
+      icon: "/favicon/web-app-manifest-192x192.png",
+      badge: "/favicon/favicon-96x96.png",
+      data: data.data,
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).pathname === url);
+      return open ? open.focus() : self.clients.openWindow(url);
     }),
   );
 });

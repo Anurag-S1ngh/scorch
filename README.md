@@ -1,139 +1,65 @@
-# scorch
+# Scorch
 
-This project was created with [Better-T-Stack](https://github.com/AmanVarshney01/create-better-t-stack), a modern TypeScript stack that combines Next.js, Hono, ORPC, and more.
+**Heat-safe practices for Texas high school teams, without the clipboard.**
 
-## Features
+From August 1, 2026, Texas UIL **requires** wet bulb globe temperature (WBGT) readings within 15 minutes before and every 30 minutes during every outdoor athletic and marching band practice, with practice limits, rest breaks, equipment rules and a cold-water cooling zone that tighten as it gets hotter. Exertional heatstroke is a leading cause of preventable death in high school sports.
 
-- **TypeScript** - For type safety and improved developer experience
-- **Next.js** - Full-stack React framework
-- **TailwindCSS** - Utility-first CSS for rapid UI development
-- **Shared UI package** - shadcn/ui primitives live in `packages/ui`
-- **Hono** - Lightweight, performant server framework
-- **oRPC** - End-to-end type-safe APIs with OpenAPI integration
-- **workers** - Runtime environment
-- **Drizzle** - TypeScript-first ORM
-- **PostgreSQL** - Database engine
-- **PWA** - Progressive Web App support
-- **Biome** - Linting and formatting
-- **Turborepo** - Optimized monorepo build system
+Scorch turns that rule into something that runs itself on the coach's phone:
 
-## Getting Started
+- **Plan**: 10 Augusts of weather for your field show which start times run hot ("your 4:00 PM slot hit red or black on 33% of August days; 6:00 AM, 0%"). The NWS forecast flags a hot day this week and suggests a cooler start.
+- **Alert**: 15 minutes before practice, a push notification with the forecast zone and its rules.
+- **Run**: big zone display, work/rest break timer, automatic re-checks every 30 minutes, cooling-tub checklist, and a stop alert when the UIL time limit is reached.
+- **Record**: every reading, zone change, break and cooling check is logged automatically; print it for the athletic director.
+- **Replay**: run a practice on any past day with that day's real weather, sped up, which is how you can try it in December.
 
-First, install the dependencies:
+## How the numbers work
+
+- **WBGT model**: Liljegren et al. (2008), ported from Argonne's reference C code to TypeScript ([`packages/api/src/wbgt.ts`](packages/api/src/wbgt.ts)). It matches the original to within 0.014 °C on 5,000 random inputs ([`wbgt.test.ts`](packages/api/src/wbgt.test.ts)).
+- **Inputs**: National Weather Service gridpoint forecasts (live, alerts) and Open-Meteo historical weather (replay, pre-season stats).
+- **Validation**: compared hour by hour with the UNC/SERCC WBGT tool that UIL links to ([`scripts/validate-wbgt.ts`](packages/api/scripts/validate-wbgt.ts)). Scorch reads about 1 °F low, so it adds a **+1 °F safety margin** before picking a zone.
+- **Rules**: the UIL Class 2 and Class 3 WBGT Activity Guidelines, encoded in [`packages/api/src/uil.ts`](packages/api/src/uil.ts) and tested at every boundary.
+
+Full details, the validation chart and limitations are on the in-app **/methodology** page.
+
+## Stack
+
+Better-T-Stack monorepo, Bun.
+
+| Part | Tech |
+|---|---|
+| Web | Next.js 16 (`apps/web`), Tailwind, installable PWA with Web Push |
+| API | Hono + oRPC on Cloudflare Workers (`apps/server`), cron trigger for alerts |
+| Shared logic | `packages/api`: WBGT model, UIL rules, practice engine, planning |
+| Database | Neon Postgres + Drizzle (`packages/db`) |
+| Auth | WorkOS AuthKit (Google, Microsoft, GitHub, Apple sign-in) |
+| Push | PushForge (Web Push over Web Crypto) |
+| Deploy | Cloudflare via Alchemy (`packages/infra`) |
+
+## Run locally
 
 ```bash
 bun install
+bun run dev:local      # web on http://localhost:3101, API on http://localhost:3100
 ```
 
-## Database Setup
+Environment (all git-ignored):
 
-This project uses PostgreSQL with Drizzle ORM.
+- `apps/server/.env`: `DATABASE_URL` (Neon), `CORS_ORIGIN=http://localhost:3101`, `WORKOS_CLIENT_ID`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (P-256 JWK JSON), optional `VAPID_CONTACT`
+- `apps/web/.env`: `NEXT_PUBLIC_SERVER_URL=http://localhost:3100`
+- `apps/web/.env.local`: `WORKOS_CLIENT_ID`, `WORKOS_COOKIE_PASSWORD` (32+ chars), `NEXT_PUBLIC_WORKOS_REDIRECT_URI=http://localhost:3101/callback`. Do **not** set `WORKOS_API_KEY`: AuthKit runs as a public client.
 
-1. Make sure you have a PostgreSQL database set up.
-2. Update your `apps/server/.env` file with your PostgreSQL connection details.
+Database: `bun run db:migrate`. Tests: `cd packages/api && bun test` (WBGT, UIL rules, practice engine, planning, alerts), `cd apps/server && bun test` (token verification). WBGT validation against UNC: `cd packages/api && bun run validate:wbgt`.
 
-3. Apply the schema to your database:
+`bun run dev` runs everything through Alchemy and needs a Cloudflare account (`cd packages/infra && bunx alchemy profile edit`). `bun run deploy` deploys web and API to Cloudflare.
 
-```bash
-bun run db:push
-```
+## Limits
 
-Then, run the development server:
+Scorch estimates conditions for a forecast grid cell, not a specific field; turf, shade and local wind matter, and an on-site WBGT meter is better when available. It is decision support for heat-safety rules, not medical advice.
 
-```bash
-bun run dev
-```
+## Credits and licenses
 
-Open [http://localhost:3001](http://localhost:3001) in your browser to see the web application.
-The API is running at [http://localhost:3000](http://localhost:3000).
-
-## UI Customization
-
-React web apps in this stack share shadcn/ui primitives through `packages/ui`.
-
-- Change design tokens and global styles in `packages/ui/src/styles/globals.css`
-- Update shared primitives in `packages/ui/src/components/*`
-- Adjust shadcn aliases or style config in `packages/ui/components.json` and `apps/web/components.json`
-
-### Add more shared components
-
-Run this from the project root to add more primitives to the shared UI package:
-
-```bash
-npx shadcn@latest add accordion dialog popover sheet table -c packages/ui
-```
-
-Import shared components like this:
-
-```tsx
-import { Button } from "@scorch/ui/components/button";
-```
-
-### Add app-specific blocks
-
-If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
-
-## Environment Configuration
-
-Each app owns its environment schema in `.env.schema`. Varlock generates `src/env.ts` during installation; run `bun run env:generate` after changing a schema. Commit schemas, and keep secrets in ignored env files or your deployment platform.
-
-Import the generated `ENV` accessor in application code. Shared database and auth packages receive configuration or initialized clients from the application. See [Varlock's monorepo guide](https://varlock.dev/guides/monorepos/).
-
-For Cloudflare, Alchemy loads and validates deployment inputs with `varlock/auto-load` in its Node/Bun deployment process. Worker code reads native bindings; web clients use the framework's public env API through `src/env.public.ts` where needed. Alchemy supplies resource URLs and managed database credentials. In-Worker Varlock protections are deferred until an official Alchemy integration is available; see [the non-Wrangler deployment guidance](https://varlock.dev/integrations/cloudflare/#non-wrangler-deploy-tools-alchemy-sst-pulumi).
-
-Bun's automatic env loading is disabled in `bunfig.toml`; the framework integration or server bootstrap loads Varlock. Node deployments must include Varlock and its dependencies alongside the app schema.
-
-Run standalone Node/Bun tools that use Varlock from the owning app directory so they load that app's schema and env files. `env:generate` only generates TypeScript files; it does not initialize environment values in a subsequent command.
-
-## Deployment
-
-### Alchemy
-
-- Target: web on Cloudflare + server on Cloudflare
-- Configure provider accounts: `cd packages/infra && bunx alchemy profile edit`
-- Dev: bun run dev
-- Deploy: bun run deploy
-- Destroy: bun run destroy
-
-`alchemy profile edit` stores the selected Axiom, Cloudflare, Neon, PlanetScale, and/or Prisma provider profiles under `~/.alchemy`; no provider-specific setup command is required by this scaffold.
-
-Deploys are staged and default to a personal `dev_<username>` stage. For production, run the deploy with an explicit stage from `packages/infra`:
-
-```bash
-cd packages/infra && bunx alchemy deploy --stage production
-```
-
-### Production origins
-
-- Required after the first deploy: set `CORS_ORIGIN` in `apps/server/.env` to the exact deployed web origin, such as `https://app.example.com`, then deploy the server again.
-
-## Git Hooks and Formatting
-
-- Run checks: `bun run check`
-
-## Project Structure
-
-```
-scorch/
-├── apps/
-│   ├── web/         # Frontend application (Next.js)
-│   └── server/      # Backend API (Hono, ORPC)
-├── packages/
-│   ├── ui/          # Shared shadcn/ui components and styles
-│   ├── api/         # API layer / business logic
-│   └── db/          # Database schema & queries
-```
-
-## Available Scripts
-
-- `bun run dev`: Start all applications in development mode
-- `bun run build`: Build all applications
-- `bun run dev:web`: Start only the web application
-- `bun run dev:server`: Start only the server
-- `bun run check-types`: Check TypeScript types across all apps
-- `bun run db:push`: Push schema changes to database
-- `bun run db:generate`: Generate database client/types
-- `bun run db:migrate`: Run database migrations
-- `bun run db:studio`: Open database studio UI
-- `bun run check`: Run Biome formatting and linting
-- `cd apps/web && bun run generate-pwa-assets`: Generate PWA assets
+- Liljegren, J. C., Carhart, R. A., Lawday, P., Tschopp, S., Sharp, R. (2008). Modeling the Wet Bulb Globe Temperature Using Standard Meteorological Measurements. *Journal of Occupational and Environmental Hygiene* 5(10).
+- **This product includes software produced by UChicago Argonne, LLC under Contract No. DE-AC02-06CH11357 with the Department of Energy.** WBGT v1.1, Copyright © 2008 UChicago Argonne, LLC; solar position routine by Nels Larson, PNNL. License text and modification notes are in [`packages/api/src/wbgt.ts`](packages/api/src/wbgt.ts).
+- Clark, J., Konrad, C. (2020). Accuracy Assessment of Experimental WBGT Forecasts. NOAA SERCC / CISA.
+- Texas UIL, Heat Stress & Athletic Participation plan.
+- Weather data: National Weather Service (public domain); [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
