@@ -44,7 +44,7 @@
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./apps/server/ && varlock codegen --path ./packages/db/",
     "check": "biome check --write .",
     "dev:local": "turbo run dev:bare dev:bun",
-    "deploy:prod": "cd packages/infra && CORS_ORIGIN=https://scorch-web-prod-5chltek4inbagjfz.anuragsingh2313.workers.dev NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://scorch-web-prod-5chltek4inbagjfz.anuragsingh2313.workers.dev/callback bunx alchemy deploy --stage prod --yes"
+    "deploy:prod": "cd packages/infra && CORS_ORIGIN=https://scorch.anuragsingh2313.workers.dev NEXT_PUBLIC_WORKOS_REDIRECT_URI=https://scorch.anuragsingh2313.workers.dev/callback bunx alchemy deploy --stage prod --yes"
   },
   "dependencies": {
     "zod": "catalog:"

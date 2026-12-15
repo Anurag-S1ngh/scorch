@@ -34,7 +34,8 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const serverWorker = yield* server;
-    const webWorker = yield* Cloudflare.Website.StaticSite("web", {
+    const webWorker = yield* Cloudflare.Website.StaticSite("site", {
+      name: "scorch",
       cwd: "../../apps/web",
       command: "bun run build:cloudflare",
       // Rebuild shared workspace dependencies until Alchemy has a workspace-aware default memo.

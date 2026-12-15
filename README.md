@@ -2,7 +2,7 @@
 
 **Heat-safe practices for Texas high school teams, without the clipboard.**
 
-**Live:** https://scorch-web-prod-5chltek4inbagjfz.anuragsingh2313.workers.dev: sign in with Google, GitHub, Microsoft or Apple, set up a team, and try **Replay** (Houston, Aug 18 2026, 9 AM).
+**Live:** https://scorch.anuragsingh2313.workers.dev: sign in with Google, GitHub, Microsoft or Apple, set up a team, and try **Replay** (Houston, Aug 18 2026, 9 AM).
 
 From August 1, 2026, Texas UIL **requires** wet bulb globe temperature (WBGT) readings within 15 minutes before and every 30 minutes during every outdoor athletic and marching band practice, with practice limits, rest breaks, equipment rules and a cold-water cooling zone that tighten as it gets hotter. Exertional heatstroke is a leading cause of preventable death in high school sports.
 

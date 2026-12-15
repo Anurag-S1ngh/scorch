@@ -53,4 +53,4 @@ typescript, next.js, react, hono, orpc, cloudflare-workers, neon, postgresql, dr
 
 - Demo video (YouTube/Vimeo, embedding on): …
 - Code (public GitHub repo): https://github.com/Anurag-S1ngh/scorch
-- Live app: https://scorch-web-prod-5chltek4inbagjfz.anuragsingh2313.workers.dev
+- Live app: https://scorch.anuragsingh2313.workers.dev
